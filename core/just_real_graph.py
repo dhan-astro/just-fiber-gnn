@@ -99,20 +99,21 @@ def build_graph(ra, dec, mr, gr, z, cm, ra_c, dec_c,
     by_s, by_f = defaultdict(list), defaultdict(list)
     for idx, (f, s, _) in enumerate(cand):
         by_s[s].append(idx); by_f[f].append(idx)
-    groups = []; seen = set()
-    def add(gidx):
-        if len(gidx) > 1:
-            k = tuple(sorted(set(gidx)))
-            if k not in seen:
-                seen.add(k); groups.append(list(k))
-    for s, items in by_s.items(): add(items)       # 目标独占
-    for f, items in by_f.items(): add(items)       # 光纤独占
+    groups = []
+    seen_frozen = set()                      # 用 frozenset 判重(无需排序)
+    def register(gidx):
+        fs = frozenset(gidx)
+        if len(fs) > 1 and fs not in seen_frozen:
+            seen_frozen.add(fs)
+            groups.append(list(fs))
+    for s, items in by_s.items(): register(items)       # 目标独占
+    for f, items in by_f.items(): register(items)       # 光纤独占
     # 机械碰撞: 两纤指向的星距<collision
     for s1, s2 in tree.query_pairs(r=collision):
         for i1 in by_s.get(int(s1), []):
             for i2 in by_s.get(int(s2), []):
                 if cand[i1][0] != cand[i2][0]:
-                    add([i1, i2])
+                    register([i1, i2])
     rr, cc = [], []
     for r, gp in enumerate(groups):
         for u in gp:

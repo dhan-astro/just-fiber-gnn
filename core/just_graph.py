@@ -76,14 +76,15 @@ def gen_graph(seed, n_stars, R=R_EFF):
     by_s, by_f = defaultdict(list), defaultdict(list)
     for idx, (f, s, _) in enumerate(cand):
         by_s[s].append(idx); by_f[f].append(idx)
-    groups = []; seen = set()
-    def add(gidx):
-        if len(gidx) > 1:
-            k = tuple(sorted(set(gidx)))
-            if k not in seen:
-                seen.add(k); groups.append(list(k))
-    for s, items in by_s.items(): add(items)
-    for f, items in by_f.items(): add(items)
+    groups = []
+    seen_frozen = set()                      # 用 frozenset 判重(无需排序)
+    def register(gidx):
+        fs = frozenset(gidx)
+        if len(fs) > 1 and fs not in seen_frozen:
+            seen_frozen.add(fs)
+            groups.append(list(fs))
+    for s, items in by_s.items(): register(items)
+    for f, items in by_f.items(): register(items)
     # 机械碰撞: 两根光纤【指向的目标星】距离 < COLLISION 时互斥
     # 机械碰撞按两纤指向的星距计算(query_pairs), 不是光纤底座距离
     # 候选节点i对应星cids[i]; 不同光纤(fi!=fj)指向的两颗星若在COLLISION内 -> 冲突
@@ -92,7 +93,7 @@ def gen_graph(seed, n_stars, R=R_EFF):
         for i1 in by_s.get(int(s1), []):
             for i2 in by_s.get(int(s2), []):
                 if cand[i1][0] != cand[i2][0]:   # 不同光纤
-                    add([i1, i2])
+                    register([i1, i2])
     rr, cc = [], []
     for r, gp in enumerate(groups):
         for u in gp:

@@ -84,21 +84,22 @@ def gen_graph(seed, R, n_stars):
     # 冲突组: 一星一纤 + 一纤一星 + 机械碰撞(COLLISION)
     # 关键: 组内存【候选索引】, 不是(f,s)元组
     groups = []
-    seen = set()
-    def add(gidx):
-        if len(gidx) > 1:
-            k = tuple(sorted(set(gidx)))
-            if k not in seen: seen.add(k); groups.append(list(k))
+    seen_frozen = set()                      # 用 frozenset 判重(无需排序)
+    def register(gidx):
+        fs = frozenset(gidx)
+        if len(fs) > 1 and fs not in seen_frozen:
+            seen_frozen.add(fs)
+            groups.append(list(fs))
     from collections import defaultdict
     by_s, by_f = defaultdict(list), defaultdict(list)
     for idx, (f, s, _) in enumerate(cand):
         by_s[s].append(idx); by_f[f].append(idx)
-    for s, items in by_s.items(): add(items)
-    for f, items in by_f.items(): add(items)
+    for s, items in by_s.items(): register(items)
+    for f, items in by_f.items(): register(items)
     for s1, s2 in tree.query_pairs(r=COLLISION):
         for i1 in by_s.get(int(s1), []):
             for i2 in by_s.get(int(s2), []):
-                if cand[i1][0] != cand[i2][0]: add([i1, i2])
+                if cand[i1][0] != cand[i2][0]: register([i1, i2])
     rr, cc = [], []
     for r, gp in enumerate(groups):
         for u in gp: rr.append(r); cc.append(u)
