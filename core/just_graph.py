@@ -85,7 +85,7 @@ def gen_graph(seed, n_stars, R=R_EFF):
     for s, items in by_s.items(): add(items)
     for f, items in by_f.items(): add(items)
     # 机械碰撞: 两根光纤【指向的目标星】距离 < COLLISION 时互斥
-    # (与LAMOST作者data_generator一致: 按星距query_pairs, 非光纤底座距离)
+    # 机械碰撞按两纤指向的星距计算(query_pairs), 不是光纤底座距离
     # 候选节点i对应星cids[i]; 不同光纤(fi!=fj)指向的两颗星若在COLLISION内 -> 冲突
     star_pairs = tree.query_pairs(r=COLLISION)
     for s1, s2 in star_pairs:

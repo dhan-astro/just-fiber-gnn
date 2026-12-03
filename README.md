@@ -184,9 +184,21 @@ LAMOST 规模实验与早期失败探索均已排除；生图统一用 JUST 望�
 
 ## 数据与论文
 
-- **Sun et al. 2026**：*A Graph Neural Network Solver for Fiber Assignment in Multi-Object Spectroscopic Surveys*, RAA 26, 085017. 作者原始代码见 `fiberassign-code/`（第三方，已排除出仓库，请遵守其许可证）。
+- **Sun et al. 2026**：*A Graph Neural Network Solver for Fiber Assignment in Multi-Object Spectroscopic Surveys*, RAA 26, 085017.（仅作学术引用与方法对比，**其源码未包含在本仓库**）
 - **JUST 望远镜**：`https://www.sciengine.com/ATI/doi/10.61977/ati2024008`（arXiv:2402.14312）。焦面直径 570mm，约 2000 根光纤，patrol=6mm / pitch=10.4mm / collision=2mm。
 - **JUST lightcone 模拟星系样本**：由用户提供的 FITS（1300 万行，r 波段星等截断 20.5），**不在本仓库**（大文件，见 .gitignore）。
+
+---
+
+## 代码原创性声明
+
+本仓库所有代码均为**独立实现**，不复制、不改编 Sun et al. 2026 或其他第三方的源代码：
+
+- **生图**：`core/just_graph.py`、`just_real_graph.py` 从 JUST 硬件参数（patrol/pitch/collision）和 lightcone FITS 出发，自行实现冲突图构建（目标独占 + 光纤独占 + 星距碰撞）。
+- **求解器**：`core/gnn_on_standard_graph.py` 只含一个教科书式贪心函数（按分数降序 + 冲突屏蔽）；GNN 打分器基于 PyTorch 标准层（SAGEConv / GATv2Conv）自行搭建。
+- **训练范式**：相对偏好 pairwise hinge + auto-λ 现场寻优是本仓库提出的方法，与论文的 CHILS 伪标签 + Gumbel 采样 + ILS 搜索路线不同。
+- **第三方依赖**：仅通过公开 pip 包（numpy / scipy / torch / torch-geometric / fitsio）使用通用算法；HiGHS 经 scipy.optimize.milp 调用。
+- 论文中的方法与数字仅作为**学术对比**引用，代码中不含其实现。
 
 ---
 

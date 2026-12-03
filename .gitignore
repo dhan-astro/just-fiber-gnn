@@ -10,9 +10,6 @@
 # 核心模块 + JUST 生图训练脚本
 !core/*.py
 
-# 核心诊断(证据链)
-!diagnostics/*.py
-
 !.gitignore
 !README.md
 !requirements.txt
