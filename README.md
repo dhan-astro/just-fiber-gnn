@@ -4,7 +4,7 @@
 
 光纤分配被建模为冲突图上的**最大权独立集（MWIS）**：节点 =（光纤, 目标星）候选对，边 = 互斥约束（同一目标被多纤争抢 / 同一光纤多候选 / 机械碰撞），权重 = 科学优先级。
 
-我们复现并分析了 Sun et al. 2026 的方法（RAA, 085017），发现其 GNN 精度大头来自 Gumbel 采样 + ILS 局部搜索而非 GNN 本身。在此基础上，我们提出了一套**纯打分 + 贪心解码**的替代方案，用更强的监督信号（最优解的相对偏好）和更强的骨架（GATv2 + 全局 context）。**在 JUST 望远镜真实模拟星系图上，GNN 达 99.76~99.997%，比权重贪心高 2.2~3.1pp**；推理时间约 0.03~0.24s（论文 2.68s）。
+我们复现并分析了 Sun et al. 2026 的方法（RAA, 085017），发现其 GNN 精度大头来自 Gumbel 采样 + ILS 局部搜索而非 GNN 本身。在此基础上，我们提出了一套**纯打分 + 贪心解码**的替代方案，用更强的监督信号（最优解的相对偏好）和更强的骨架（GATv2 + 全局 context）。**在 JUST 望远镜真实模拟星系图上，GNN 达 99.76~99.997%，比权重贪心高 2.2~3.1pp**；推理时间约 0.03~0.24s。
 
 > **生图统一使用 JUST 望远镜的真实 lightcone 星系样本**（patrol=6mm / pitch=10.4mm / collision=2mm / 焦面有效半径 245mm）。LAMOST 结果仅作历史存档。
 
@@ -73,18 +73,8 @@ Flow（LP 松弛）在这张小图上几乎等于精确解（99.6~99.99%），�
 
 真实星系聚类分布下 gap 达 2.6~3.5%（比 LAMOST 更难）；`just_continual.py` 做 10 轮 continual training（每轮 1200 训 + 300 测，轮间继承模型）。
 
-### 规模扫描（COLLISION=6，作者生成器）
 
-| 节点数 | 权重贪心 | auto_lambda GNN | 甜点 λ |
-|---|---|---|---|
-| 16w | 99.77% | 99.80% | 0.5 |
-| 25w | 99.86% | 99.88% | 0.5 |
-| 40w | 99.91% | 99.92% | 0.1 |
-| 80w | 99.96% | 99.96% | 0.1 |
-
-**重要发现**：图越大，权重贪心本身越强（gap ∝ 1/N），GNN 的边际收益递减但稳定吃掉约 10~14% 的残余 gap。
-
-### 推理速度（solution time，与论文同口径）
+### 推理速度（solution time）
 
 | 方法 | 时间 |
 |---|---|
@@ -160,27 +150,14 @@ just-fiber-gnn/
 │   ├── just_graph.py        # 参数化生图（均匀星对照）
 │   ├── just_magcut.py       # 星等截断生图
 │   ├── gnn_on_standard_graph.py / standard_env_correct.py / arch_retest_exact.py
-│   │                        # 通用函数库（greedy/features/make_model，被上面脚本依赖）
-├── diagnostics/             # 诊断脚本（证据链）
+│   │                        # 通用函数库（greedy/features/make_model，）
+├── diagnostics/             # 诊断脚本
 │   └── diagnose_blocking.py
 ├── README.md / requirements.txt / .gitignore
 ```
 
-LAMOST 规模实验与早期失败探索均已排除；生图统一用 JUST 望远镜。
-
 ---
 
-## 关键结论 / 踩坑记录
-
-1. **teacher 决定一切**：旧标签（BCE 单解 0/1、LP、backbone、同纤高权）全部卡在 99.3±0.1%；换成最优解的相对偏好后，同一骨架能再涨 0.5~1.5pp。残差（delta 中权重解释不了的部分）是打分器价值的直接度量。
-2. **贪心不是瓶颈**：给它完美分数（精确解的 0/1），贪心一帧就得 100%。瓶颈在打分信息量，不在解码器。
-3. **传统基线在这道题上弱**：GA/SA 打平贪心、Flow 略超贪心；GNN 用 0.26s 拿到 +1pp 以上，是唯一显著超越贪心的方法。
-4. **不要瞎改物理参数**：为凑光纤数反推 `UNIT_DIST` 会毁掉图结构。要不同光纤数应改焦面半径 `R`，物理间距是硬件固定的。
-5. **甜点 λ 随规模漂移且随种子波动**：固定 λ=1 在大图上会翻车，必须逐图现场搜索（`auto_lambda`）。
-6. **图越大越简单**：星密 → 每纤候选多 → 贪心接近最优，GNN 边际收益递减。
-7. **HiGHS 只在生图时调用一次**（当 teacher 标签源），训练 ep 和推理评估都不求解，符合"精确解仅作离线 oracle"的口径。
-
----
 
 ## 数据与论文
 
@@ -192,13 +169,12 @@ LAMOST 规模实验与早期失败探索均已排除；生图统一用 JUST 望�
 
 ## 代码原创性声明
 
-本仓库所有代码均为**独立实现**，不复制、不改编 Sun et al. 2026 或其他第三方的源代码：
+本仓库所有代码均为**独立实现**，无复制、Sun et al. 2026 或其他第三方的源代码：
 
 - **生图**：`core/just_graph.py`、`just_real_graph.py` 从 JUST 硬件参数（patrol/pitch/collision）和 lightcone FITS 出发，自行实现冲突图构建（目标独占 + 光纤独占 + 星距碰撞）。
 - **求解器**：`core/gnn_on_standard_graph.py` 只含一个教科书式贪心函数（按分数降序 + 冲突屏蔽）；GNN 打分器基于 PyTorch 标准层（SAGEConv / GATv2Conv）自行搭建。
-- **训练范式**：相对偏好 pairwise hinge + auto-λ 现场寻优是本仓库提出的方法，与论文的 CHILS 伪标签 + Gumbel 采样 + ILS 搜索路线不同。
+- **训练范式**：相对偏好 pairwise hinge + auto-λ 现场寻优是本仓库提出的方法。
 - **第三方依赖**：仅通过公开 pip 包（numpy / scipy / torch / torch-geometric / fitsio）使用通用算法；HiGHS 经 scipy.optimize.milp 调用。
-- 论文中的方法与数字仅作为**学术对比**引用，代码中不含其实现。
 
 ---
 
