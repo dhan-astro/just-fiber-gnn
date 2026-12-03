@@ -1,0 +1,164 @@
+% =====================================================================
+%  just-fiber-gnn 引用清单
+%  分层: [A] 方法直接依赖(必引) / [B] 基线(必引) / [C] 工具与通用件(宜引)
+%  核对状态(2026-12-03): 全部条目已从 arXiv / RAA 官网核实作者与发表信息。
+%  Sun 2026 作者: Yu-Xuan Sun, Hai-Long Yuan, Bin Jiang, Yan-Xia Zhang (RAA 官网确认)。
+% =====================================================================
+
+% ------------------------ [A] 研究对象 / 场景 ------------------------
+@article{sun2026gnn,
+  author  = {Sun, Yu-Xuan and Yuan, Hai-Long and Jiang, Bin and Zhang, Yan-Xia},
+  title   = {A Graph Neural Network Solver for Fiber Assignment in Multi-object Spectroscopic Surveys},
+  journal = {Research in Astronomy and Astrophysics},
+  volume  = {26},
+  number  = {8},
+  pages   = {085017},
+  year    = {2026},
+  url     = {https://www.raa-journal.org/issues/all/2026/v26n8/202608/t20260811_852773.html},
+  note    = {本文复现与分析的对象; 其方法为 CHILS 伪标签 + Gumbel 采样 + ILS 局部搜索,
+             本仓库的纯打分+贪心解码与其路线不同. 作者与卷期已从 RAA 官网核实}
+}
+
+@article{just2024,
+  author  = {{JUST Team} and Liu, Chengze and Zu, Ying and Feng, Fabo and Li, Zhaoyu and Yu, Yu and Bai, Hua and Cui, Xiangqun and Gu, Bozhong and Gu, Yizhou and Han, Jiaxin and others},
+  title   = {The Jiao Tong University Spectroscopic Telescope Project},
+  journal = {Astronomical Techniques and Instruments},
+  volume  = {1},
+  pages   = {16--30},
+  year    = {2024},
+  doi     = {10.61977/ati2024008},
+  eprint  = {2402.14312},
+  archivePrefix = {arXiv},
+  primaryClass = {astro-ph.IM},
+  note    = {JUST 望远镜硬件参数来源: 4.4m, 2000 根光纤, patrol=6mm, pitch=10.4mm}
+}
+
+% ------------------------ [A] GNN 骨架组件 ------------------------
+@inproceedings{hamilton2017sage,
+  author    = {Hamilton, Will and Ying, Zhitao and Leskovec, Jure},
+  title     = {Inductive Representation Learning on Large Graphs},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {30},
+  year      = {2017},
+  eprint    = {1706.02216},
+  archivePrefix = {arXiv},
+  note      = {SAGEConv 出处; 对应本仓库 sage / global 骨架}
+}
+
+@inproceedings{brody2022gatv2,
+  author    = {Brody, Shaked and Alon, Uri and Yahav, Eran},
+  title     = {How Attentive are Graph Attention Networks?},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2022},
+  eprint    = {2105.14491},
+  archivePrefix = {arXiv},
+  note      = {GATv2Conv 出处; 对应本仓库 gat / full 骨架(4 头注意力)}
+}
+
+@inproceedings{velickovic2018gat,
+  author    = {Veli{\v{c}}kovi{\'{c}}, Petar and Cucurull, Guillem and Casanova, Arantxa and Romero, Adriana and Li{\`{o}}, Pierre and Bengio, Yoshua},
+  title     = {Graph Attention Networks},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2018},
+  eprint    = {1710.10903},
+  archivePrefix = {arXiv},
+  note      = {GATv2 的前身, 可选引用}
+}
+
+@article{ba2016layernorm,
+  author  = {Ba, Jimmy Lei and Kiros, Jamie Ryan and Hinton, Geoffrey E.},
+  title   = {Layer Normalization},
+  journal = {arXiv preprint arXiv:1607.06450},
+  year    = {2016},
+  note    = {骨架中的 LayerNorm}
+}
+
+% ------------------------ [B] 基线方法 ------------------------
+@article{huangfu2018highs,
+  author  = {Huangfu, Qi and Hall, Julian A.},
+  title   = {Parallelizing the dual revised simplex method},
+  journal = {Mathematical Programming Computation},
+  volume  = {10},
+  number  = {1},
+  pages   = {119--142},
+  year    = {2018},
+  doi     = {10.1007/s12532-017-0130-5},
+  note    = {HiGHS 求解器; 经 scipy.optimize.milp / linprog 调用,
+             用于精确解 teacher 标签与 Flow(LP) 基线}
+}
+
+@article{virtanen2020scipy,
+  author  = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and others},
+  title   = {{SciPy} 1.0: fundamental algorithms for scientific computing in Python},
+  journal = {Nature Methods},
+  volume  = {17},
+  number  = {3},
+  pages   = {261--272},
+  year    = {2020},
+  doi     = {10.1038/s41592-019-0686-2},
+  note    = {linprog / milp / sparse 等基线实现依赖}
+}
+
+@article{kirkpatrick1983sa,
+  author  = {Kirkpatrick, Scott and Gelatt, C. Daniel and Vecchi, Mario P.},
+  title   = {Optimization by Simulated Annealing},
+  journal = {Science},
+  volume  = {220},
+  number  = {4598},
+  pages   = {671--680},
+  year    = {1983},
+  doi     = {10.1126/science.220.4598.671},
+  note    = {SA 基线出处}
+}
+
+@book{goldberg1989ga,
+  author    = {Goldberg, David E.},
+  title     = {Genetic Algorithms in Search, Optimization and Machine Learning},
+  publisher = {Addison-Wesley},
+  year      = {1989},
+  note      = {GA 基线出处}
+}
+
+@article{nemhauser1975mwis,
+  author  = {Nemhauser, George L. and Trotter, Leslie E.},
+  title   = {Vertex packings: structural properties and algorithms},
+  journal = {Mathematical Programming},
+  volume  = {8},
+  pages   = {232--248},
+  year    = {1975},
+  note    = {MWIS / 顶点覆盖多面体与 LP 松弛的经典依据, 可选引用}
+}
+
+% ------------------------ [C] 训练工具 / 通用件 ------------------------
+@inproceedings{fey2019pyg,
+  author    = {Fey, Matthias and Lenssen, Jan Eric},
+  title     = {Fast Graph Representation Learning with {PyTorch Geometric}},
+  booktitle = {ICLR Workshop on Representation Learning on Graphs and Manifolds},
+  year      = {2019},
+  eprint    = {1903.02428},
+  archivePrefix = {arXiv},
+  note      = {PyTorch Geometric 实现依赖}
+}
+
+@inproceedings{paszke2019pytorch,
+  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and others},
+  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {32},
+  year      = {2019}
+}
+
+@inproceedings{loshchilov2019adamw,
+  author    = {Loshchilov, Ilya and Hutter, Frank},
+  title     = {Decoupled Weight Decay Regularization},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2019},
+  eprint    = {1711.05101},
+  archivePrefix = {arXiv},
+  note      = {AdamW 优化器}
+}
+
+% ------------------------ 可选: 多目标光谱巡天光纤分配的通用背景 ------------------------
+% 若正文需要介绍 fiber assignment 问题的工程背景, 建议补充所在巡天项目的
+% fiber assignment 官方论文(如 DESI / LAMOST / SDSS 的分配算法文档)。
+% 本仓库当前以 JUST 为主要场景, 仅需 just2024 + sun2026 即可覆盖语境。
