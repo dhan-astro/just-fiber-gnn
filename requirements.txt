@@ -1,0 +1,23 @@
+# Core dependencies for GNN Fiber Assignment research
+# Tested with Python 3.11.9
+
+# Numerical / optimization
+numpy>=1.24
+scipy>=1.11              # milp (HiGHS), sparse matrices, KDTree
+
+# Deep learning
+torch>=2.0               # tested with 2.11.0+cu128; CPU build also works
+torch-geometric>=2.4     # SAGEConv / GATv2Conv (used in arch_retest_exact.py)
+
+# FITS catalog reading (JUST lightcone mock catalog)
+fitsio>=1.2              # tested with 1.4.2
+
+# Utilities / diagnostics
+tqdm>=4.64
+scikit-learn>=1.3      # feature separability / limit diagnostics
+
+# Optional (only needed for specific scripts):
+# cupy>=12.0             # GPU Gumbel sampling experiments
+# astropy>=5.0           # alternative FITS reader
+# matplotlib>=3.7        # plotting diagnostics
+# pandas>=2.0            # result tables
