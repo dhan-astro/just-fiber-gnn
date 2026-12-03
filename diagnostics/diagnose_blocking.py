@@ -10,7 +10,8 @@
 """
 import sys, time
 import numpy as np
-sys.path.insert(0, r"C:/Users/Administrator/WorkBuddy/2026-11-26-20-15-37")
+from pathlib import Path as _Path
+sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / "core"))
 import gnn_on_standard_graph as G
 
 N_STARS = 70000

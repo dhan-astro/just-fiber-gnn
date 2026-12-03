@@ -17,9 +17,17 @@ import torch.nn.functional as FN
 from scipy.sparse import coo_matrix
 from scipy.optimize import milp, Bounds, LinearConstraint
 
-AUTHOR_DIR = r"C:/Users/Administrator/Downloads/A-Graph-Neural-Network-Solver-for-Fiber-Assignment-in-Multi-Object-Spectroscopic-Surveys-main"
-sys.path.insert(0, AUTHOR_DIR)
-import data_generator as dg
+# 作者代码仅用于旧的 LAMOST 生图(gen_graph)。JUST 生图只用本模块的 greedy/features,
+# 不依赖作者代码 —— 找不到时给占位对象, 保证 import 本模块不崩。
+try:
+    import data_generator as dg
+except ImportError:
+    class _Stub:
+        COLLISION_THRESHOLD = 6.0
+        def generate_lamost_fibers(self): raise RuntimeError("需要作者代码 data_generator.py")
+        def generate_random_stars(self, *a): raise RuntimeError("需要作者代码 data_generator.py")
+        def build_candidates_and_conflicts(self, *a): raise RuntimeError("需要作者代码 data_generator.py")
+    dg = _Stub()
 
 N_STARS = int(os.environ.get("N_STARS", 14600))
 COLLISION = float(os.environ.get("COLLISION", 12.0))

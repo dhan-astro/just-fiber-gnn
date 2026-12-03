@@ -17,7 +17,8 @@
 import os, sys, time, math, random, numpy as np, torch
 from collections import defaultdict
 
-sys.path.insert(0, r"C:/Users/Administrator/WorkBuddy/2026-11-26-20-15-37")
+from pathlib import Path as _Path
+sys.path.insert(0, str(_Path(__file__).resolve().parent))
 import gnn_on_standard_graph as G
 import arch_retest_exact as A          # 仅用 make_model / global_feat (网络结构)
 import just_continual as JC            # JUST 生图 + 特征 + pairs

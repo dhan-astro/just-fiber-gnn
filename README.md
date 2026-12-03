@@ -97,60 +97,76 @@ Flow（LP 松弛）在这张小图上几乎等于精确解（99.6~99.99%），�
 
 ## 快速开始
 
+所有命令通过统一入口 `pipeline.py`，不必关心脚本在哪个子目录：
+
 ```bash
 pip install -r requirements.txt
+python pipeline.py check        # 检查依赖、CUDA、JUST 数据缓存是否就绪
 ```
 
 ### 1. 五方法同台对比（推荐入门）
 
 ```bash
-python baselines_compare.py
+python pipeline.py baselines
 ```
 
-一次输出 Greedy / Flow / GA / SA / GNN 五种方法在 JUST 三个天区（团中心/非团/半团）的精度、增益、时间对比。
+输出 Greedy / Flow / GA / SA / GNN 五种方法在 JUST 三个天区（团中心/非团/半团）的精度、增益、时间对比。
 
-### 2. GNN vs 贪心直观对比
+### 2. GNN vs 贪心（三种 teacher）
 
 ```bash
-python gnn_vs_greedy.py
+python pipeline.py teachers
 ```
 
-输出 highlow / exact / fix 三种 teacher 在 JUST 三个天区的贪心 vs GNN 精度对比表（3 种子 × 3 测图/环境），含甜点 λ 与修正正确率。
+输出 highlow / exact / fix 三种 teacher 的贪心 vs GNN 精度对比表，含甜点 λ 与修正正确率。
 
 ### 3. JUST 真实星系 continual 训练
 
 ```bash
-python just_continual.py        # 10 轮 × 1200+300，轮间继承，每轮清理数据，100ep/轮
+python pipeline.py continual    # 10 轮 × 1200+300，轮间继承，每轮清理数据，100ep/轮
 ```
 
-需要先生成全表缓存：从 JUST lightcone FITS 提取所需列（约 0.4GB），脚本会自动检测 `.just_catalog_full.npz` 是否存在。
+首次运行需先生成全表缓存：从 JUST lightcone FITS 提取所需列（约 0.4GB），脚本自动检测 `.just_catalog_full.npz`。
 
 ### 4. 单张 JUST 生图检查
 
 ```bash
-python just_real_graph.py 45 45 0.6    # 参数: ra_c dec_c fov半径(度)
-python just_graph.py 300000            # 均匀星对照(仅用于对比, 主实验用真实星系)
+python pipeline.py graph 45 45 0.6    # 参数: ra_c dec_c fov半径(度)
 ```
 
-### 5. 模型保存 / 加载
+### 5. 参数透传 / 一次跑多个阶段
 
 ```bash
-python model_persist.py train   # 训练并保存 checkpoint（state_dict + config）
-python model_persist.py infer   # 加载 checkpoint 在新图推理，不重训
+python pipeline.py baselines -- EPOCHS=100 N_TEST=5   # 透传环境变量给底层脚本
+python pipeline.py all                                # 依次跑 baselines + teachers
 ```
+
+`--` 后的 `KEY=VALUE` 会转成环境变量，`--help` 看全部用法。
 
 ---
 
 ## 仓库结构
 
-只保留 JUST 生图相关脚本、通用依赖、核心诊断（LAMOST 规模实验与早期失败探索均已排除）。
+```
+just-fiber-gnn/
+├── pipeline.py              # 统一入口（check / baselines / teachers / continual / graph / all）
+├── core/                    # 核心方法与 JUST 生图训练
+│   ├── baselines_compare.py # 五方法同台对比
+│   ├── gnn_vs_greedy.py     # 三 teacher 对比
+│   ├── auto_lambda.py       # 自动找甜点（λ=0 兜底）
+│   ├── model_persist.py     # 模型保存/加载
+│   ├── just_continual.py    # 10 轮 continual 训练
+│   ├── just_real_graph.py   # 真实星系生图（主用）
+│   ├── just_graph.py        # 参数化生图（均匀星对照）
+│   ├── just_magcut.py       # 星等截断生图
+│   ├── gnn_on_standard_graph.py / standard_env_correct.py / arch_retest_exact.py
+│   │                        # 通用函数库（greedy/features/make_model，被上面脚本依赖）
+├── diagnostics/             # 诊断脚本（证据链）
+│   └── diagnose_blocking.py
+├── README.md / requirements.txt / .gitignore
+```
 
-| 类别 | 关键脚本 |
-|---|---|
-| **核心方法 / 对比** | `baselines_compare.py`（五方法同台）、`gnn_vs_greedy.py`（三 teacher 对比）、`auto_lambda.py`（自动找甜点）、`model_persist.py`（保存/加载） |
-| **JUST 生图 / 训练** | `just_real_graph.py`（真实星系生图）、`just_graph.py`（参数化生图）、`just_magcut.py`（星等截断）、`just_continual.py`（10 轮 continual 训练） |
-| **通用依赖库** | `gnn_on_standard_graph.py`（greedy/features/exact 通用函数）、`standard_env_correct.py`（features 实现）、`arch_retest_exact.py`（make_model/global_feat 网络结构） |
-| **核心诊断（证据链）** | `diagnose_fiber_correction.py`、`diagnose_where_loss.py`、`diagnose_feature_separability.py`、`diagnose_feature_limit.py`、`diagnose_perfect_score.py`、`diagnose_blocking.py`、`diagnose_score_vs_weight.py`、`diagnose_std_env_A.py`、`diagnose_baseline_fairness.py`、`why_greedy_strong.py`、`lambda_focus_diagnose.py` |
+LAMOST 规模实验与早期失败探索均已排除；生图统一用 JUST 望远镜。
 
 ---
 

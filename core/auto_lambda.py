@@ -76,18 +76,18 @@ def decode_auto(w, delta, M, lams=DEFAULT_LAMS):
 
 
 if __name__ == "__main__":
-    # 自测: 构造一个小图, 验证 λ=0 底线 + 自动选优
-    import sys
-    sys.path.insert(0, r"C:/Users/Administrator/WorkBuddy/2026-11-26-20-15-37")
-    from author_graph_cache import get_graph
-    import gnn_on_standard_graph as G
-    cg = get_graph(0)
-    w, M = cg["w"], cg["M"]
+    # 自测: 构造一个随机冲突图, 验证 λ=0 底线 + 自动选优(不依赖任何外部模块)
     rng = np.random.default_rng(0)
-    # 模拟一个"有用的"GNN修正: 在真实甜点方向加噪声
-    opt_sel = G.greedy(w, M)
-    delta = rng.normal(0, 1, len(w)).astype(np.float64)
-    delta = delta / (delta.std()+1e-8) * w.std() * 0.01
+    n = 500
+    w = rng.uniform(2000, 5000, n).astype(np.float64)
+    rows, cols = [], []
+    for i in range(n - 3):
+        for j in rng.choice(np.arange(i + 1, n), size=2, replace=False):
+            rows += [i, j]; cols += [j, i]
+    from scipy.sparse import coo_matrix
+    M = coo_matrix((np.ones(len(rows), dtype=np.float32), (rows, cols)), shape=(n, n)).tocsr()
+    delta = rng.normal(0, 1, n)
+    delta = delta / (delta.std() + 1e-8) * w.std() * 0.01
 
     base_sum = float(w[greedy(w, M)].sum())
     lam, sel, total, table = find_best_lambda(w, delta, M, verbose=True)

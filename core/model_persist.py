@@ -18,7 +18,8 @@
 import os, sys, time, numpy as np, torch
 import torch.nn.functional as FN
 
-sys.path.insert(0, r"C:/Users/Administrator/WorkBuddy/2026-11-26-20-15-37")
+from pathlib import Path as _Path
+sys.path.insert(0, str(_Path(__file__).resolve().parent))
 import standard_env_correct as S
 import gnn_on_standard_graph as G
 import arch_retest_exact as A

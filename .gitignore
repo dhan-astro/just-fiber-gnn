@@ -1,63 +1,21 @@
 # ============================================================
-# 白名单策略: 默认忽略所有 .py, 只放行当前方法 + 核心诊断 + 基线
+# 白名单策略: 默认忽略所有 .py, 只放行统一入口 + core/ + diagnostics/
 # 生图统一用 JUST 望远镜; 纯 LAMOST 规模实验脚本与早期 GNN 废案均不上传。
 # ============================================================
 *.py
+
+# 统一入口
+!pipeline.py
+
+# 核心模块 + JUST 生图训练脚本
+!core/*.py
+
+# 核心诊断(证据链)
+!diagnostics/*.py
+
 !.gitignore
 !README.md
 !requirements.txt
-
-# ---- 当前方法 (核心) ----
-!baselines_compare.py
-  # Greedy/Flow/GA/SA/GNN 统一对比
-!gnn_vs_greedy.py
-  # 直观精度对比 (主结果)
-!arch_retest_exact.py
-  # 四种骨架对比 + 被 baselines_compare 依赖
-!auto_lambda.py
-  # 自动找甜点 + 被多处依赖
-!model_persist.py
-  # 模型保存/加载
-
-# ---- 训练 / 生图 (被核心脚本依赖) ----
-!standard_env_correct.py
-  # 标准环境建图 (物理参数正确)
-!gnn_on_standard_graph.py
-  # 基础建图/greedy/exact
-!just_graph.py
-  # JUST 参数生图
-!just_real_graph.py
-  # JUST 真实星系生图
-!just_magcut.py
-  # JUST 星等截断生图
-!just_continual.py
-  # JUST 10轮 continual 训练
-
-# ---- 诊断 (支撑结论的证据链) ----
-!diagnose_fiber_correction.py
-  # 逐纤修正: 多少根被改对
-!diagnose_where_loss.py
-  # 精度丢在哪 (四层解剖)
-!diagnose_feature_separability.py
-  # 特征可分性
-!diagnose_feature_limit.py
-  # 特征信息上限
-!diagnose_perfect_score.py
-  # 完美分数+贪心=100% 验证
-!diagnose_blocking.py
-  # 阻塞结构诊断
-!diagnose_score_vs_weight.py
-  # 纯打分为何输给权重
-!diagnose_std_env_A.py
-  # 标准环境A零提升诊断
-!diagnose_baseline_fairness.py
-  # 基线公平性
-!why_greedy_strong.py
-  # 大图贪心为何强
-!lambda_focus_diagnose.py
-  # 甜点对焦诊断
-
-# ---- 规模/速度扫描 ----
 
 # ============================================================
 # 大文件 / 数据缓存 (绝对不上传)

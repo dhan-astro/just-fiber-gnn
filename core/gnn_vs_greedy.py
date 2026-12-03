@@ -16,7 +16,8 @@ import os, sys, time, numpy as np, torch
 import torch.nn.functional as FN
 from scipy.optimize import milp, Bounds, LinearConstraint
 
-sys.path.insert(0, r"C:/Users/Administrator/WorkBuddy/2026-11-26-20-15-37")
+from pathlib import Path as _Path
+sys.path.insert(0, str(_Path(__file__).resolve().parent))
 import arch_retest_exact as A
 import just_continual as JC
 import gnn_on_standard_graph as G
