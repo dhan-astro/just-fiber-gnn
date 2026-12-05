@@ -8,6 +8,8 @@
 
 > **生图统一使用 JUST 望远镜的真实 lightcone 星系样本**（patrol=6mm / pitch=10.4mm / collision=2mm / 焦面有效半径 245mm）。天球→焦面比例尺 **128 μm/角秒 = 460.8 mm/度**（JUST 论文 focal scale 7.8 arcsec/mm）。LAMOST 结果仅作历史存档。
 
+> **如何训练？** 见 [`TRAINING_GUIDE.md`](TRAINING_GUIDE.md)——无需 AI 协助的完整手册，涵盖从零训练、读取 checkpoint 续训、按不同望远镜参数训练、以及数据前置条件。
+
 ---
 
 ## 方法概览
