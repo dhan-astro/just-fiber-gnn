@@ -42,6 +42,44 @@ python pipeline.py check
 
 输出会显示各依赖是否 OK、CUDA 是否可用、数据缓存是否存在、核心脚本是否齐全。
 
+### 1.1.1 Windows：让 `python` 指向真正的 Python（重要）
+
+Windows 上 `python` 常指向微软商店的**占位符**（`AppData\Local\Microsoft\WindowsApps\python.exe`），
+执行会报"系统找不到指定的路径"。先确认：
+
+```powershell
+where.exe python
+```
+
+若第一行是 `...\WindowsApps\python.exe` 就是占位符。三种解法任选：
+
+- **临时**：用完整路径 `& "C:\Users\Administrator\AppData\Local\Python\bin\python.exe" ...`
+- **永久（推荐）**：把 `C:\Users\Administrator\AppData\Local\Microsoft\WindowsApps` 从用户 PATH 移除，
+  保留 `C:\Users\Administrator\AppData\Local\Python\bin`（真 Python 3.11，有 GPU）。改完**重开 PowerShell 才生效**。
+- **PyCharm 里**：不依赖 PATH，直接在解释器下拉框选真 Python（见下）。
+
+### 1.1.2 PyCharm：选对解释器（决定 GPU 还是 CPU）
+
+PyCharm 本身不决定 GPU/CPU，**取决于 Project Interpreter 指向哪个 Python**。脚本内部都是
+`dev = 'cuda' if torch.cuda.is_available() else 'cpu'` 自动检测——解释器有 CUDA 就用 GPU。
+
+1. 右下角状态栏看当前解释器，或 `File → Settings → Project → Python Interpreter`。
+2. 选带 CUDA 的解释器（本机为 `~\AppData\Local\Python\bin\python.exe`，3.11 + cu128 + RTX 5060 Ti）。
+   `D:\anaconda\envs\pytorch_env` 也有 CUDA 但缺 fitsio；其余解释器无 torch 或纯 CPU。
+3. 验证：Python Console 里执行
+   ```python
+   import torch
+   print(torch.cuda.is_available(), torch.cuda.get_device_name(0))
+   ```
+   输出 `True` + 显卡型号即确认 GPU。
+
+**运行配置**（`Run → Edit Configurations → + → Python`）：
+- **Script path**：项目目录下的 `core\future_continual10.py`（或其他训练脚本）
+- **Working directory**：**必须填项目根目录**——checkpoint 用相对路径读写，目录不对会找不到文件
+- **Python interpreter**：选上面确认过的 GPU 解释器
+
+训练日志开头会打印 `dev=cuda` 或 `dev=cpu`，可第一时间确认设备。
+
 ### 1.2 拿到 JUST 数据（仅 JUST 真实星系训练需要）
 
 脚本 `just_continual.py` / `rawscore_continual.py` 需要全表缓存 `.just_catalog_full.npz`，放在项目根目录。
