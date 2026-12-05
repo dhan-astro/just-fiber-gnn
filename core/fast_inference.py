@@ -21,10 +21,15 @@ from numba import njit
 
 
 @njit(cache=True)
-def _greedy_core(score, indptr, indices):
-    """贪心核: 按 score 降序, 选中即屏蔽邻居。返回 bool 选中数组。"""
-    n = len(score)
-    order = np.argsort(-score)
+def _greedy_core(order, indptr, indices):
+    """贪心核: 按给定 order 顺序, 选中即屏蔽邻居。返回 bool 选中数组。
+
+    注意: argsort 必须在 numba 外用 numpy 算好传入。numba 内部 np.argsort 对大数组
+    (含大量接近值)的排序顺序与 numpy 不同, 会导致同分/近分节点选中不同 -> 逐纤
+    结果与原版不一致(实测 10 张图全不同, 差 22~48 节点)。Σw 虽相同(等价最优),
+    但逐纤修正率会变。用同一份 numpy order 保证与原版逐位一致。
+    """
+    n = len(order)
     sel = np.zeros(n, dtype=np.bool_)
     blk = np.zeros(n, dtype=np.bool_)
     for k in range(n):
@@ -38,14 +43,15 @@ def _greedy_core(score, indptr, indices):
 
 
 def greedy_numba(M):
-    """绑定一张图的 CSR 结构, 返回 greedy(score)->sel (与原版结果一致)。
+    """绑定一张图的 CSR 结构, 返回 greedy(score)->sel (与原版逐位一致)。
     M: scipy csr_matrix, 对称冲突邻接。
     """
     indptr = M.indptr
     indices = M.indices
     def run(score):
-        s = np.ascontiguousarray(score, dtype=np.float64)
-        return _greedy_core(s, indptr, indices)
+        # 用与原版 G.greedy 完全相同的 numpy argsort (不转 float64, 保持输入 dtype)
+        order = np.argsort(-score)
+        return _greedy_core(order, indptr, indices)
     return run
 
 
