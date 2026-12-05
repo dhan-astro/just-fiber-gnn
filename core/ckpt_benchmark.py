@@ -142,9 +142,14 @@ def main():
         rec["random"] = 100 * float(w[sel_r].sum()) / opt
         rec["t_random"] = time.time() - t
 
+        # Greedy: 标准 Python 实现现场计时 (不加速), 与 GNN 同口径多次平均。
+        # 旧版直接返回建图缓存的 sel0 -> 假 0ms, 不是有效数字。
+        # 不传 sel0 即现场 G.greedy; 精度与 sel0 完全一致(确定性算法)。
+        GREEDY_REP = int(os.environ.get("GREEDY_REP", 20))
         t = time.time()
-        sel_g = BC.solve_greedy(w, M, sel0)[0]
-        rec["t_greedy"] = time.time() - t
+        for _ in range(GREEDY_REP):
+            sel_g = BC.solve_greedy(w, M)[0]
+        rec["t_greedy"] = (time.time() - t) / GREEDY_REP
 
         t = time.time()
         sel_f = BC.solve_flow(w, M, A_mat, sel0)
