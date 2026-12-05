@@ -128,7 +128,9 @@ rawscore_continual_history.json      # 每轮指标汇总
 N_ROUNDS=3 N_TRAIN=600 N_TEST=150 EPOCHS_PER_ROUND=50 python core/rawscore_continual.py
 ```
 
-> **注意**：`rawscore_continual.py` **不读取已有 checkpoint**，每次都从随机初始化开始。要从已有参数续训请用 §4。
+> **自动续训**：`rawscore_continual.py` 会扫描 `rawscore_round*_ep*.pt`，默认从最新 checkpoint 续训
+> （轮号接着编号、epoch 递增、history 从已有 checkpoint 重建）。无 checkpoint 时才从头训。
+> 显式指定起点用 `MODEL=rawscore_round10_ep1000.pt START_ROUND=11 python core/rawscore_continual.py`。
 
 ---
 
