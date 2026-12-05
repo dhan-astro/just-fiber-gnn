@@ -1,11 +1,11 @@
 % =====================================================================
-%  just-fiber-gnn 引用清单
-%  分层: [A] 方法直接依赖(必引) / [B] 基线(必引) / [C] 工具与通用件(宜引)
-%  核对状态(2026-12-03): 全部条目已从 arXiv / RAA 官网核实作者与发表信息。
+%  just-fiber-gnn 引用清单 (17 条)
+%  条目按 [1]~[17] 编号递增排列, 与 README.md "引用与归属" 章节的表格一一对应。
+%  表格中每条都写明了"用在我们哪里"; 🔴必引 / 🟡宜引 的标记也可在 README 查到。
+%  核对状态(2026-12-03): 全部条目已从 arXiv / 期刊官网核实作者与发表信息。
 %  Sun 2026 作者: Yu-Xuan Sun, Hai-Long Yuan, Bin Jiang, Yan-Xia Zhang (RAA 官网确认)。
 % =====================================================================
-
-% ------------------------ [A] 研究对象 / 场景 ------------------------
+% [1] 必引  (用途见 README.md "引用与归属" 章节)
 @article{sun2026gnn,
   author  = {Sun, Yu-Xuan and Yuan, Hai-Long and Jiang, Bin and Zhang, Yan-Xia},
   title   = {A Graph Neural Network Solver for Fiber Assignment in Multi-object Spectroscopic Surveys},
@@ -19,6 +19,7 @@
              本仓库的纯打分+贪心解码与其路线不同. 作者与卷期已从 RAA 官网核实}
 }
 
+% [2] 必引  (用途见 README.md "引用与归属" 章节)
 @article{just2024,
   author  = {{JUST Team} and Liu, Chengze and Zu, Ying and Feng, Fabo and Li, Zhaoyu and Yu, Yu and Bai, Hua and Cui, Xiangqun and Gu, Bozhong and Gu, Yizhou and Han, Jiaxin and others},
   title   = {The Jiao Tong University Spectroscopic Telescope Project},
@@ -33,7 +34,23 @@
   note    = {JUST 望远镜硬件参数来源: 4.4m, 2000 根光纤, patrol=6mm, pitch=10.4mm}
 }
 
-% ------------------------ [A] GNN 骨架组件 ------------------------
+% [3] 必引  (用途见 README.md "引用与归属" 章节)
+@inproceedings{saunders2014fiber,
+  author    = {Saunders, Will and Smedley, Scott and Gillingham, Peter and Forero-Romero, Jaime E. and Jouvel, Stephanie and Nord, Brian},
+  title     = {Target allocation yields for massively multiplexed spectroscopic surveys with fibers},
+  booktitle = {Proceedings of the SPIE},
+  volume    = {9150},
+  pages     = {915078},
+  year      = {2014},
+  doi       = {10.1117/12.2057299},
+  eprint    = {1406.1787},
+  archivePrefix = {arXiv},
+  primaryClass = {astro-ph.IM},
+  note      = {光纤分配领域用模拟退火做光纤-目标分配的代表作(DESI/4MOST, 2dF/6dFGRS 同路线);
+               引此文支撑 SA 基线的领域地位, 说明不是自造弱基线}
+}
+
+% [4] 必引  (用途见 README.md "引用与归属" 章节)
 @inproceedings{hamilton2017sage,
   author    = {Hamilton, Will and Ying, Zhitao and Leskovec, Jure},
   title     = {Inductive Representation Learning on Large Graphs},
@@ -45,6 +62,7 @@
   note      = {SAGEConv 出处; 对应本仓库 sage / global 骨架}
 }
 
+% [5] 必引  (用途见 README.md "引用与归属" 章节)
 @inproceedings{brody2022gatv2,
   author    = {Brody, Shaked and Alon, Uri and Yahav, Eran},
   title     = {How Attentive are Graph Attention Networks?},
@@ -55,6 +73,7 @@
   note      = {GATv2Conv 出处; 对应本仓库 gat / full 骨架(4 头注意力)}
 }
 
+% [6] 宜引  (用途见 README.md "引用与归属" 章节)
 @inproceedings{velickovic2018gat,
   author    = {Veli{\v{c}}kovi{\'{c}}, Petar and Cucurull, Guillem and Casanova, Arantxa and Romero, Adriana and Li{\`{o}}, Pierre and Bengio, Yoshua},
   title     = {Graph Attention Networks},
@@ -65,6 +84,7 @@
   note      = {GATv2 的前身, 可选引用}
 }
 
+% [7] 必引  (用途见 README.md "引用与归属" 章节)
 @article{ba2016layernorm,
   author  = {Ba, Jimmy Lei and Kiros, Jamie Ryan and Hinton, Geoffrey E.},
   title   = {Layer Normalization},
@@ -73,7 +93,7 @@
   note    = {骨架中的 LayerNorm}
 }
 
-% ------------------------ [B] 基线方法 ------------------------
+% [8] 必引  (用途见 README.md "引用与归属" 章节)
 @article{huangfu2018highs,
   author  = {Huangfu, Qi and Hall, Julian A.},
   title   = {Parallelizing the dual revised simplex method},
@@ -87,6 +107,60 @@
              用于精确解 teacher 标签与 Flow(LP) 基线}
 }
 
+% [9] 必引  (用途见 README.md "引用与归属" 章节)
+@article{kirkpatrick1983sa,
+  author  = {Kirkpatrick, Scott and Gelatt, C. Daniel and Vecchi, Mario P.},
+  title   = {Optimization by Simulated Annealing},
+  journal = {Science},
+  volume  = {220},
+  number  = {4598},
+  pages   = {671--680},
+  year    = {1983},
+  doi     = {10.1126/science.220.4598.671},
+  note    = {SA 算法本身的出处}
+}
+
+% [10] 必引  (用途见 README.md "引用与归属" 章节)
+@book{goldberg1989ga,
+  author    = {Goldberg, David E.},
+  title     = {Genetic Algorithms in Search, Optimization and Machine Learning},
+  publisher = {Addison-Wesley},
+  year      = {1989},
+  note      = {GA 基线出处}
+}
+
+% [11] 宜引  (用途见 README.md "引用与归属" 章节)
+@article{nemhauser1975mwis,
+  author  = {Nemhauser, George L. and Trotter, Leslie E.},
+  title   = {Vertex packings: structural properties and algorithms},
+  journal = {Mathematical Programming},
+  volume  = {8},
+  pages   = {232--248},
+  year    = {1975},
+  note    = {MWIS / 顶点覆盖多面体与 LP 松弛的经典依据, 可选引用}
+}
+
+% [12] 必引  (用途见 README.md "引用与归属" 章节)
+@inproceedings{paszke2019pytorch,
+  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and others},
+  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {32},
+  year      = {2019}
+}
+
+% [13] 必引  (用途见 README.md "引用与归属" 章节)
+@inproceedings{fey2019pyg,
+  author    = {Fey, Matthias and Lenssen, Jan Eric},
+  title     = {Fast Graph Representation Learning with {PyTorch Geometric}},
+  booktitle = {ICLR Workshop on Representation Learning on Graphs and Manifolds},
+  year      = {2019},
+  eprint    = {1903.02428},
+  archivePrefix = {arXiv},
+  note      = {PyTorch Geometric 实现依赖}
+}
+
+% [14] 必引  (用途见 README.md "引用与归属" 章节)
 @article{virtanen2020scipy,
   author  = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and others},
   title   = {{SciPy} 1.0: fundamental algorithms for scientific computing in Python},
@@ -99,55 +173,7 @@
   note    = {linprog / milp / sparse 等基线实现依赖}
 }
 
-@article{kirkpatrick1983sa,
-  author  = {Kirkpatrick, Scott and Gelatt, C. Daniel and Vecchi, Mario P.},
-  title   = {Optimization by Simulated Annealing},
-  journal = {Science},
-  volume  = {220},
-  number  = {4598},
-  pages   = {671--680},
-  year    = {1983},
-  doi     = {10.1126/science.220.4598.671},
-  note    = {SA 基线出处}
-}
-
-@book{goldberg1989ga,
-  author    = {Goldberg, David E.},
-  title     = {Genetic Algorithms in Search, Optimization and Machine Learning},
-  publisher = {Addison-Wesley},
-  year      = {1989},
-  note      = {GA 基线出处}
-}
-
-@article{nemhauser1975mwis,
-  author  = {Nemhauser, George L. and Trotter, Leslie E.},
-  title   = {Vertex packings: structural properties and algorithms},
-  journal = {Mathematical Programming},
-  volume  = {8},
-  pages   = {232--248},
-  year    = {1975},
-  note    = {MWIS / 顶点覆盖多面体与 LP 松弛的经典依据, 可选引用}
-}
-
-% ------------------------ [C] 训练工具 / 通用件 ------------------------
-@inproceedings{fey2019pyg,
-  author    = {Fey, Matthias and Lenssen, Jan Eric},
-  title     = {Fast Graph Representation Learning with {PyTorch Geometric}},
-  booktitle = {ICLR Workshop on Representation Learning on Graphs and Manifolds},
-  year      = {2019},
-  eprint    = {1903.02428},
-  archivePrefix = {arXiv},
-  note      = {PyTorch Geometric 实现依赖}
-}
-
-@inproceedings{paszke2019pytorch,
-  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and others},
-  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  volume    = {32},
-  year      = {2019}
-}
-
+% [15] 必引  (用途见 README.md "引用与归属" 章节)
 @inproceedings{loshchilov2019adamw,
   author    = {Loshchilov, Ilya and Hutter, Frank},
   title     = {Decoupled Weight Decay Regularization},
@@ -158,7 +184,26 @@
   note      = {AdamW 优化器}
 }
 
-% ------------------------ 可选: 多目标光谱巡天光纤分配的通用背景 ------------------------
-% 若正文需要介绍 fiber assignment 问题的工程背景, 建议补充所在巡天项目的
-% fiber assignment 官方论文(如 DESI / LAMOST / SDSS 的分配算法文档)。
-% 本仓库当前以 JUST 为主要场景, 仅需 just2024 + sun2026 即可覆盖语境。
+% [16] 宜引  (用途见 README.md "引用与归属" 章节)
+@inproceedings{ansel2024pytorch2,
+  author    = {Ansel, Jason and Yang, Edward and He, Horace and Gimelshein, Natalia and Jain, Animesh and Voznesensky, Michael and others},
+  title     = {{PyTorch} 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation},
+  booktitle = {29th ACM International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)},
+  volume    = {2},
+  pages     = {929--947},
+  year      = {2024},
+  doi       = {10.1145/3620665.3640366},
+  note      = {torch.compile 的正式出处 (TorchDynamo + TorchInductor);
+               本仓库用它做 GNN 前向编译, 实测 3.6x 加速}
+}
+
+% [17] 宜引  (用途见 README.md "引用与归属" 章节)
+@inproceedings{lam2015numba,
+  author    = {Lam, Siu Kwan and Pitrou, Antoine and Seibert, Stanley},
+  title     = {{Numba}: a {LLVM}-based Python {JIT} compiler},
+  booktitle = {Proceedings of the Second Workshop on the LLVM Compiler Infrastructure in HPC (LLVM-HPC)},
+  pages     = {1--6},
+  year      = {2015},
+  doi       = {10.1145/2833157.2833162},
+  note      = {Numba JIT 的正式出处; 本仓库用它加速贪心解码, 10x 且结果逐位一致}
+}

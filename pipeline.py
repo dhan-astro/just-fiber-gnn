@@ -7,7 +7,10 @@
     python pipeline.py check                  # 环境与数据检查
     python pipeline.py baselines              # 五方法同台对比 (Greedy/Flow/GA/SA/GNN)
     python pipeline.py teachers               # 三种 teacher 对比 (highlow/exact/fix)
-    python pipeline.py continual              # 10 轮 continual 训练
+    python pipeline.py continual              # 10 轮 continual 训练 (delta_only + auto_lambda)
+    python pipeline.py raw-continual          # 10 轮 continual (raw_score, 无 lambda)
+    python pipeline.py ckpt-bench             # 加载 checkpoint, 全基线对比(精度+解时间)
+    python pipeline.py crosscheck             # Gurobi vs HiGHS 精确解交叉验证
     python pipeline.py graph [ra] [dec] [fov] # 单张 JUST 生图检查
     python pipeline.py all                    # baselines + teachers 依次跑
 
@@ -28,6 +31,9 @@ SCRIPTS = {
     "baselines": CORE / "baselines_compare.py",
     "teachers":  CORE / "gnn_vs_greedy.py",
     "continual": CORE / "just_continual.py",
+    "raw-continual": CORE / "rawscore_continual.py",
+    "ckpt-bench": CORE / "ckpt_benchmark.py",
+    "crosscheck": CORE / "gurobi_crosscheck.py",
     "graph":     CORE / "just_real_graph.py",
 }
 
@@ -76,7 +82,7 @@ def run(name, passthrough):
     if not script.exists():
         print(f"脚本不存在: {script}")
         return 1
-    if name in ("baselines", "teachers", "continual") and not CATALOG.exists():
+    if name in ("baselines", "teachers", "continual", "raw-continual", "ckpt-bench", "crosscheck") and not CATALOG.exists():
         print(f"警告: JUST 全表缓存不存在 ({CATALOG})，脚本可能因缺数据失败。")
         print("先运行: python pipeline.py check")
     # 透传参数: 形如 EPOCHS=100 转成环境变量; 其它原样传给脚本

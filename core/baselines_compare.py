@@ -1,9 +1,10 @@
 #!/usr/bin/env python
-"""统一基线对比: Greedy / Flow / GA / SA / GNN 在 JUST 真实星系图上同台竞技。
+"""统一基线对比: Random / Greedy / Flow / GA / SA / GNN 在 JUST 真实星系图上同台竞技。
 
 图来源: JUST lightcone FITS 模拟星系样本(不再用 LAMOST)。
 物理参数固定: patrol=6mm pitch=10.4mm collision=2mm 焦面R=245mm FoV=0.6度。
-五种方法:
+六种方法:
+  0. Random   随机分配(领域标准 lower bound, 与权重无关)
   1. Greedy   按权重降序贪心 (O(n log n))
   2. Flow     MWIS 的 LP/网络流松弛 (scipy.linprog + 取整)
   3. GA       遗传算法: 染色体=每纤选哪个候选, 贪心扰动2%起点
@@ -63,6 +64,23 @@ def fiber_choices(fid):
     for i, f in enumerate(fid):
         by_f[int(f)].append(i)
     return by_f
+
+
+# ============ 基线 0: Random (随机分配, 领域论文的标准 lower bound) ============
+def solve_random(w, M, fid, seed=0):
+    """随机分配: 打乱全部候选顺序, 不冲突则选。与权重无关, 作为最基础的 lower bound。
+
+    领域对照: DESI fiberassign 用"随机子优先级"贪心(Saunders 2014 等),
+    这里的纯随机是其进一步退化版, 只用于展示"完全不用信息"时的表现。
+    """
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(len(w))
+    sel = np.zeros(len(w), dtype=bool)
+    for u in order:
+        nb = M.indices[M.indptr[u]:M.indptr[u+1]]
+        if not sel[nb].any():
+            sel[u] = True
+    return sel
 
 
 # ============ 基线 1: Greedy ============
@@ -280,6 +298,10 @@ def run_env(name, ra_c, dec_c, desc, cat):
             rec = {'greedy': gacc}
 
             t = time.time()
+            sel_r = solve_random(w, M, fid, seed=SEED+len(rows))
+            rec['random'] = 100 * float(w[sel_r].sum()) / opt; rec['t_random'] = time.time()-t
+
+            t = time.time()
             sel_f = solve_flow(w, M, A_mat, sel0)
             rec['flow'] = 100 * float(w[sel_f].sum()) / opt; rec['t_flow'] = time.time()-t
 
@@ -298,16 +320,16 @@ def run_env(name, ra_c, dec_c, desc, cat):
             rec['gnn'] = 100 * total / opt; rec['t_gnn'] = time.time()-t
             rec['lam'] = lam
             rows.append(rec)
-            print(f"    图: greedy={gacc:.4f}% flow={rec['flow']:.4f}% GA={rec['ga']:.4f}% "
-                  f"SA={rec['sa']:.4f}% GNN={rec['gnn']:.4f}%", flush=True)
+            print(f"    图: random={rec['random']:.4f}% greedy={gacc:.4f}% flow={rec['flow']:.4f}% "
+                  f"GA={rec['ga']:.4f}% SA={rec['sa']:.4f}% GNN={rec['gnn']:.4f}%", flush=True)
 
     print(f"\n  {'='*80}")
     print(f"  环境 {name} 汇总 ({len(rows)}张测试图):")
     print(f"  {'方法':<12}{'精度%':>12}{'增益pp':>12}{'时间s':>12}")
     base = np.mean([r['greedy'] for r in rows])
-    for k, nm in [('greedy','Greedy'),('flow','Flow'),('ga','GA'),('sa','SA'),('gnn','GNN')]:
+    for k, nm in [('random','Random'),('greedy','Greedy'),('flow','Flow'),('ga','GA'),('sa','SA'),('gnn','GNN')]:
         vals = np.array([r[k] for r in rows])
-        tkey = {'greedy':None,'flow':'t_flow','ga':'t_ga','sa':'t_sa','gnn':'t_gnn'}[k]
+        tkey = {'random':'t_random','greedy':None,'flow':'t_flow','ga':'t_ga','sa':'t_sa','gnn':'t_gnn'}[k]
         tm = np.mean([r[tkey] for r in rows]) if tkey else 0.0
         print(f"  {nm:<12}{vals.mean():>12.4f}{vals.mean()-base:>+12.4f}{tm:>12.3f}")
     lam = np.mean([r['lam'] for r in rows])

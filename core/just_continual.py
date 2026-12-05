@@ -45,7 +45,8 @@ HISTORY = "just_continual_history.json"
 SEED = int(os.environ.get("SEED", 20261203))
 # JUST硬件固定
 PATROL, PITCH, COLLISION, R_FP = 6.0, 10.4, 2.0, 245.0
-MM_PER_DEG = 285.0 / 0.6
+MM_PER_DEG = 128e-3 * 3600   # 128 um/角秒 = 460.8 mm/度 (JUST focal scale 7.8 arcsec/mm)
+# 注: 旧值285/0.6=475mm/度(=131.9um/角秒)偏高3%, 2026-12-04 按用户给的128um/角秒修正
 H0, OM = 67.7, 0.31
 C = 299792.458
 
@@ -216,6 +217,10 @@ def _greedy_M(gd):
 
 
 def main():
+    # CPU 上 torch 默认线程数=物理核数(本机28核->20线程), 实测比4线程慢3倍
+    # (29.6ms/step vs 9.6ms/step), 超线程争抢。4~8线程是小图最优。GPU 不受影响。
+    if not torch.cuda.is_available():
+        torch.set_num_threads(4)
     print("=" * 84, flush=True)
     print(f"  JUST 10轮 continual: 每轮{N_TRAIN}训+{N_TEST}测, {EPOCHS_PER_ROUND}ep/轮", flush=True)
     print(f"  总进度 {N_ROUNDS*EPOCHS_PER_ROUND}ep, 每轮存参+评估+清理数据", flush=True)

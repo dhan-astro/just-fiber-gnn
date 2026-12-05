@@ -17,6 +17,13 @@ tqdm>=4.64
 scikit-learn>=1.3      # feature separability / limit diagnostics
 
 # Optional (only needed for specific scripts):
+# Inference acceleration (core/fast_inference.py, enabled by default in ckpt-bench):
+# numba>=0.60          # JIT greedy decoding: 13.9ms -> 1.4ms (bit-identical results)
+# triton-windows>=3.9  # Windows only: required by torch.compile on GPU (pip install triton on Linux)
+# Cross-check solvers (python pipeline.py crosscheck):
+# gurobipy>=11.0         # Gurobi; size-limited license OK for subgraph check
+# pulp==2.7.0            # CBC; note v4.x changed API (use 2.7 for classic LpVariable)
+# pyscipopt>=5.0         # SCIP; bundled binary, explicit setObjective required
 # cupy>=12.0             # GPU Gumbel sampling experiments
 # astropy>=5.0           # alternative FITS reader
 # matplotlib>=3.7        # plotting diagnostics

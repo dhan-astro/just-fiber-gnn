@@ -8,9 +8,9 @@ JUST硬件(用户参数+论文): patrol=6mm, pitch=10.4mm, collision=2mm, 焦面
 
 流程:
   1. 选一个指向中心(ra_c,dec_c), 取视场半径内的星系(小角度近似 gnomonic)
-  2. 天球偏移(度) -> 焦面坐标(mm): 1度=3600", 7.8"/mm -> 1度≈461.5mm
-     即 x_mm = (ra-ra_c)*cos(dec_c)*3600/7.8, y_mm=(dec-dec_c)*3600/7.8
-     但视场直径1.2度对应焦面570mm -> 0.6度=285mm -> 1度=475mm (用论文口径)
+  2. 天球偏移(度) -> 焦面坐标(mm): 比例尺 128 um/角秒 = 460.8 mm/度
+     (论文 focal scale 7.8 arcsec/mm 的精确值 1/0.128=7.8125 arcsec/mm)
+     即 x_mm = (ra-ra_c)*cos(dec_c)*460.8, y_mm=(dec-dec_c)*460.8
   3. 星等->权重: 越亮权重越高. w = 10^(-0.4*mr) 归一化, 或按星等排名
   4. 建MWIS图: 候选=每纤patrol6mm内星系; 冲突=目标独占+光纤独占+机械碰撞(星距<2mm)
   5. 权重贪心 + HiGHS 精确解对照
@@ -30,7 +30,8 @@ import gnn_on_standard_graph as G
 import just_graph as J
 
 FITS = r"D:\BaiduNetdiskDownload\lightcone_ra_0_90_dec_0_90_rmagcut20.5_cluster_mask(1).fits"
-MM_PER_DEG = 285.0 / 0.6    # 论文: 焦面半径285mm 对应 FoV 半径0.6度
+MM_PER_DEG = 128e-3 * 3600   # 128 um/角秒 = 460.8 mm/度 (JUST focal scale 7.8 arcsec/mm)
+# 注: 旧值285/0.6=475mm/度(=131.9um/角秒)偏高3%, 2026-12-04 按用户给的128um/角秒修正
 
 
 def load_pointing(ra_c, dec_c, r_deg, cache=True):

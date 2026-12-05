@@ -34,10 +34,11 @@
 .just_pointing_*.npz
 .just_mag_*.npz
 
-# 日志 / 临时结果
+# 日志 / 临时结果 (README 保留汇总数字, 原始 json 不入库)
 *.log
-training_history*.json
-just_continual_history.json
+*history*.json
+*_result.json
+arch_ablation_result.json
 
 # Python / IDE / 系统
 __pycache__/

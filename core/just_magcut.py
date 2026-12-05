@@ -20,7 +20,8 @@ import gnn_on_standard_graph as G
 import just_graph as J
 
 FITS = r"D:\BaiduNetdiskDownload\lightcone_ra_0_90_dec_0_90_rmagcut20.5_cluster_mask(1).fits"
-MM_PER_DEG = 285.0 / 0.6
+MM_PER_DEG = 128e-3 * 3600   # 128 um/角秒 = 460.8 mm/度 (JUST focal scale 7.8 arcsec/mm)
+# 注: 旧值285/0.6=475mm/度(=131.9um/角秒)偏高3%, 2026-12-04 按用户给的128um/角秒修正
 H0 = float(os.environ.get("H0", 67.7))
 OM = float(os.environ.get("OM", 0.31))
 OL = 1.0 - OM
