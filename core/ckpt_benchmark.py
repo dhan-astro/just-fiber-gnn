@@ -165,6 +165,13 @@ def main():
         GNN_REP = int(os.environ.get("GNN_REP", 20))
         Xg, Eg, Gg = gd["X"].to(dev), gd["ei"].to(dev), gd["gl"].to(dev)
         gdecode = FAST_DECODE(M) if FAST_DECODE else None
+        # 关键: 每张图的边数不同, torch.compile 遇到新形状会重编译(首次27~528ms)。
+        # 必须在计时前对【每张图】预热, 否则重编译开销被算进 solution time。
+        if FAST_DECODE:
+            with torch.no_grad():
+                _warm = m(Xg, Eg, Gg)
+            if dev == "cuda": torch.cuda.synchronize()
+            gdecode(w + _warm.detach().cpu().numpy())
         t = time.time()
         for rep in range(GNN_REP):
             with torch.no_grad():
